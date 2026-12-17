@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10244a">
+<meta name="description" content="Siriket Dragon Dash — a colorful platform adventure you can play and share with friends.">
+<title>Siriket Dragon Dash</title>
+<style>
+:root{color-scheme:dark;--ink:#f8fafc;--panel:#10244a;--gold:#ffcf4a;--mint:#4de0a8;--blue:#69d5ff}*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 0,#294b86,#101c39 65%,#0a1327)}body{min-height:100dvh;display:grid;place-items:center;padding:16px;touch-action:manipulation}.app{width:min(100%,1040px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}.brand{font-weight:900;letter-spacing:.02em;font-size:clamp(18px,4vw,27px)}.brand span{color:var(--gold)}.share{border:1px solid #ffffff3d;color:white;background:#ffffff16;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer}.share:hover{background:#ffffff2b}.game{overflow:hidden;position:relative;border:2px solid #ffffff40;border-radius:22px;background:#74c9f3;box-shadow:0 24px 80px #0008}.hud{position:absolute;z-index:2;inset:12px 14px auto;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}.tag{padding:7px 12px;border:1px solid #ffffff56;border-radius:999px;background:#10244acc;color:white;font-weight:800;font-size:14px;white-space:nowrap}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}.screen{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(#10244ab8,#10244ae8);padding:20px;text-align:center}.screen.hidden{display:none}.card{width:min(100%,520px);border:1px solid #ffffff38;border-radius:22px;background:#0d1b37ed;padding:clamp(20px,5vw,36px);box-shadow:0 16px 50px #0007}.card h1{font-size:clamp(28px,6vw,48px);line-height:1.04;margin:0 0 12px}.card h1 em{font-style:normal;color:var(--gold)}.card p{color:#d8e6ff;line-height:1.6;margin:8px 0 18px}.primary{border:0;border-radius:14px;background:linear-gradient(135deg,#45d49c,#15a77b);color:#08241b;font-size:18px;font-weight:900;padding:14px 28px;cursor:pointer;box-shadow:0 6px 0 #087452}.primary:active{transform:translateY(3px);box-shadow:0 3px 0 #087452}.small{font-size:12px!important;color:#b8c8e3!important;margin-bottom:0!important}.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.hint{color:#c6d5f0;font-size:13px}.touch{display:flex;gap:9px}.pad{width:58px;height:52px;border-radius:15px;border:1px solid #ffffff55;background:#ffffff1a;color:white;font-size:22px;font-weight:900;touch-action:none;user-select:none}.pad:active,.pad.down{background:#ffffff55;transform:scale(.96)}.jump{width:84px;font-size:13px;background:#f4bd38;color:#332307;border-color:#ffe28c}.foot{text-align:center;color:#8da2c7;font-size:11px;margin:9px 0 0}@media(max-width:600px){body{padding:8px}.game{border-radius:16px}.hud{inset:7px 8px auto;gap:4px}.tag{font-size:11px;padding:5px 8px}.share{padding:9px 12px}.controls{margin-top:8px}.pad{width:54px;height:48px}.hint{font-size:11px}}@media(hover:hover) and (pointer:fine){.touch{opacity:.55}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">🐉 SIRIKET <span>DRAGON DASH</span></div><button class="share" id="shareBtn" type="button">↗ แชร์เกม</button></header>
+<section class="game" aria-label="Siriket Dragon Dash game">
+<div class="hud"><span class="tag" id="scoreTag">🪙 0</span><span class="tag" id="livesTag">❤️❤️❤️</span><span class="tag" id="progressTag">🏁 0%</span></div>
+<canvas id="game" width="960" height="540" aria-label="Platform game"></canvas>
+<div class="screen" id="screen"><div class="card"><h1>พร้อมลุย<br><em>มังกรแดช!</em> 🐉</h1><p>วิ่ง กระโดด เก็บเหรียญ แล้วไปให้ถึงเส้นชัย ระวังเจ้าสัตว์ประหลาดด้วยนะ!</p><button class="primary" id="startBtn" type="button">เริ่มเล่น</button><p class="small">คีย์บอร์ด: ← → หรือ A / D เพื่อเดิน · Space / ↑ เพื่อกระโดด<br>มือถือ: แตะปุ่มควบคุมด้านล่าง</p></div></div>
+</section>
+<div class="controls"><div class="hint">แตะค้างเพื่อวิ่ง แล้วกระโดดข้ามสิ่งกีดขวาง</div><div class="touch"><button class="pad" data-key="left" aria-label="เดินซ้าย">◀</button><button class="pad" data-key="right" aria-label="เดินขวา">▶</button><button class="pad jump" data-key="jump" aria-label="กระโดด">กระโดด</button></div></div>
+<p class="foot">เล่นได้ฟรีบนมือถือและคอมพิวเตอร์ · แชร์ลิงก์ให้เพื่อนมาลองได้เลย</p>
+</main>
+<script>
+(()=>{'use strict';
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),screen=document.querySelector('#screen'),scoreTag=document.querySelector('#scoreTag'),livesTag=document.querySelector('#livesTag'),progressTag=document.querySelector('#progressTag');
+const W=960,H=540,worldW=3800,groundY=438,keys={left:false,right:false},platforms=[{x:0,y:groundY,w:620,h:140},{x:710,y:groundY,w:430,h:140},{x:1240,y:groundY,w:540,h:140},{x:1880,y:groundY,w:520,h:140},{x:2500,y:groundY,w:520,h:140},{x:3120,y:groundY,w:680,h:140}],steps=[{x:230,y:350,w:130},{x:430,y:290,w:125},{x:810,y:350,w:130},{x:960,y:290,w:125},{x:1350,y:350,w:130},{x:1550,y:290,w:125},{x:2000,y:350,w:130},{x:2190,y:290,w:125},{x:2630,y:350,w:130},{x:2820,y:290,w:125},{x:3290,y:350,w:130},{x:3500,y:290,w:125}].map(o=>({...o,h:18})),coinSpots=[];
+for(let x=130;x<worldW-100;x+=145)coinSpots.push({x,y:groundY-52-(Math.floor(x/145)%3===0?78:0),taken:false});
+const hazards=[{x:540,range:60},{x:1020,range:70},{x:1660,range:75},{x:2260,range:70},{x:2900,range:80},{x:3400,range:70}].map((e,i)=>({...e,base:e.x,phase:i*1.7}));
+const player={x:58,y:groundY-58,w:36,h:54,vx:0,vy:0,onGround:false,invuln:0};let score=0,lives=3,camera=0,playing=false,won=false,last=0,elapsed=0;
+function reset(){score=0;lives=3;camera=0;elapsed=0;player.x=58;player.y=groundY-player.h;player.vx=player.vy=0;player.invuln=0;coinSpots.forEach(c=>c.taken=false);hazards.forEach(h=>h.x=h.base);updateHud()}
+function updateHud(){scoreTag.textContent='🪙 '+score;livesTag.textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);progressTag.textContent='🏁 '+Math.min(100,Math.floor(player.x/(worldW-100)*100))+'%'}
+function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function finish(victory){playing=false;won=victory;screen.classList.remove('hidden');screen.querySelector('h1').innerHTML=victory?'🏆<br><em>ด่านสำเร็จ!</em>':'💫<br><em>ลองอีกครั้ง!</em>';screen.querySelector('p').textContent=victory?`เก่งมาก! เก็บได้ ${score} เหรียญ แชร์เกมให้เพื่อนมาท้าทายสถิติของคุณได้เลย`:`เก็บได้ ${score} เหรียญ ลองใหม่อีกครั้งแล้วไปให้ถึงเส้นชัยนะ`;document.querySelector('#startBtn').textContent='เล่นอีกครั้ง';updateHud()}
+function start(){reset();playing=true;screen.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
+document.querySelector('#startBtn').addEventListener('click',start);
+function share(){const data={title:'Siriket Dragon Dash',text:'มาลองเล่นเกมมังกรแดชกับเรา! 🐉',url:location.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>{document.querySelector('#shareBtn').textContent='✓ คัดลอกลิงก์แล้ว';setTimeout(()=>document.querySelector('#shareBtn').textContent='↗ แชร์เกม',1800)}).catch(()=>prompt('คัดลอกลิงก์เกมนี้:',location.href));else prompt('คัดลอกลิงก์เกมนี้:',location.href)}
+document.querySelector('#shareBtn').addEventListener('click',share);
+function setKey(k,on){if(k==='jump'&&on&&playing&&player.onGround){player.vy=-590;player.onGround=false}if(k in keys)keys[k]=on}
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyD','KeyW'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')setKey('left',true);if(e.code==='ArrowRight'||e.code==='KeyD')setKey('right',true);if(['ArrowUp','Space','KeyW'].includes(e.code)&&!e.repeat)setKey('jump',true)});
+window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')setKey('left',false);if(e.code==='ArrowRight'||e.code==='KeyD')setKey('right',false)});
+window.addEventListener('blur',()=>{keys.left=keys.right=false});document.querySelectorAll('.pad').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.classList.add('down');try{b.setPointerCapture(e.pointerId)}catch{}setKey(k,true)},up=e=>{e.preventDefault();b.classList.remove('down');setKey(k,false)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',()=>{b.classList.remove('down');setKey(k,false)})});
+function update(dt){elapsed+=dt;const prevY=player.y;player.vx=keys.left===keys.right?0:(keys.left?-250:250);player.x=Math.max(0,Math.min(worldW-player.w,player.x+player.vx*dt));player.vy=Math.min(900,player.vy+1500*dt);player.y+=player.vy*dt;player.onGround=false;
+for(const p of [...platforms,...steps]){if(player.vy>=0&&prevY+player.h<=p.y+4&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+if(player.y>H+100){hurt();return}
+for(const c of coinSpots)if(!c.taken&&Math.hypot(player.x+player.w/2-c.x,player.y+player.h/2-c.y)<36){c.taken=true;score+=10}
+for(const h of hazards){h.x=h.base+Math.sin(elapsed*1.8+h.phase)*h.range;if(rectHit(player,{x:h.x,y:groundY-36,w:36,h:34})){hurt();break}}
+if(player.invuln>0)player.invuln-=dt;camera=Math.max(0,Math.min(worldW-W,player.x-W*.34));updateHud();if(player.x>worldW-100)finish(true)}
+function hurt(){if(player.invuln>0)return;lives--;player.invuln=1.2;player.vy=-370;player.vx=player.x>0?-120:120;if(lives<=0)finish(false);updateHud()}
+function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#72c6f4');sky.addColorStop(.7,'#c7edff');sky.addColorStop(1,'#e7f8ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+for(let i=0;i<8;i++){const x=((i*190-camera*.22)%(W+180)+W+180)%(W+180)-70;ctx.fillStyle='#fff9';ctx.beginPath();ctx.ellipse(x,90+(i%3)*45,42,15,0,0,Math.PI*2);ctx.ellipse(x+25,87+(i%3)*45,25,18,0,0,Math.PI*2);ctx.fill()}
+// distant hills
+ctx.fillStyle='#7ed6a4';ctx.beginPath();ctx.moveTo(0,groundY);for(let x=0;x<=W;x+=40)ctx.lineTo(x,320+Math.sin((x+camera*.3)/120)*20);ctx.lineTo(W,groundY);ctx.fill();
+ctx.save();ctx.translate(-camera,0);
+for(const p of platforms){ctx.fillStyle='#8b5425';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#26b85c';ctx.fillRect(p.x,p.y,p.w,14);ctx.fillStyle='#71e38b';ctx.fillRect(p.x,p.y,p.w,4);for(let x=p.x+20;x<p.x+p.w;x+=52){ctx.fillStyle='#a26c34';ctx.fillRect(x,p.y+36,3,18)}}
+for(const p of steps){roundRect(p.x,p.y,p.w,p.h,7,'#a85e26');ctx.fillStyle='#ffc45c';ctx.fillRect(p.x+3,p.y+2,p.w-6,4)}
+for(const c of coinSpots)if(!c.taken){ctx.fillStyle='#ffce35';ctx.beginPath();ctx.arc(c.x,c.y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff5a8';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#b87300';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('✦',c.x,c.y+4)}
+for(const h of hazards){roundRect(h.x,groundY-36,36,32,12,'#dc4353');ctx.fillStyle='white';ctx.fillRect(h.x+7,groundY-27,6,6);ctx.fillRect(h.x+23,groundY-27,6,6);ctx.fillStyle='#172033';ctx.fillRect(h.x+9,groundY-25,3,4);ctx.fillRect(h.x+25,groundY-25,3,4)}
+// finish flag
+ctx.fillStyle='#fff';ctx.fillRect(worldW-92,groundY-130,7,130);ctx.fillStyle='#ffd03e';ctx.beginPath();ctx.moveTo(worldW-84,groundY-128);ctx.lineTo(worldW-20,groundY-110);ctx.lineTo(worldW-84,groundY-89);ctx.fill();ctx.fillStyle='#18345e';ctx.font='bold 15px sans-serif';ctx.fillText('GOAL',worldW-78,groundY-104);
+if(player.invuln<=0||Math.floor(elapsed*14)%2===0){ctx.save();ctx.translate(player.x+player.w/2,player.y);if(player.vx<0)ctx.scale(-1,1);roundRect(-17,15,34,32,11,'#17243c');roundRect(-17,35,34,9,3,'#334155');roundRect(-14,1,28,23,11,'#f1c99b');ctx.fillStyle='#141922';ctx.beginPath();ctx.arc(0,4,15,Math.PI,0);ctx.fill();roundRect(1,8,15,6,3,'#0d162a');ctx.fillStyle='#f9c942';ctx.font='bold 18px sans-serif';ctx.fillText('🐉',-7,30);ctx.fillStyle='#26344b';ctx.fillRect(-12,43,9,13);ctx.fillRect(4,43,9,13);ctx.restore()}
+ctx.restore()}
+function loop(now){if(!playing)return;const dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();if(playing)requestAnimationFrame(loop)}
+draw();updateHud();
+})();
+</script>
+</body>
+</html>
